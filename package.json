@@ -1,0 +1,14 @@
+{
+  "name": "reddy-linux",
+  "productName": "Reddy",
+  "version": "1.0.0",
+  "description": "Independent Linux desktop wrapper for Reddy Web",
+  "main": "main.cjs",
+  "private": true,
+  "homepage": "https://github.com/Julian901/reddy-linux",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Julian901/reddy-linux.git"
+  }
+}
