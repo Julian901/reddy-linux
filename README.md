@@ -1,67 +1,68 @@
-# Reddy for Linux
+<p align="center">
+  <img src="docs/banner.png" alt="Reddy for Linux" width="640">
+</p>
 
-**Неофициальный Linux-клиент [Reddy Web](https://web.reddy.team/).** Отдельное окно без браузерных вкладок, значок в трее и привычный интерфейс Reddy. Проект не связан с разработчиками Reddy и не является официальным клиентом.
+<p align="center"><b>English</b> | <a href="README.ru.md">Русский</a></p>
 
-## Скачать и установить
+<p align="center"><b>Unofficial Linux client for Reddy Web: its own window, tray icon, persistent login.</b></p>
 
-Откройте **[последний релиз](https://github.com/Julian901/reddy-linux/releases/latest)**.
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-C8102E?style=flat-square">
+  <img alt="Linux" src="https://img.shields.io/badge/Linux-x86__64-blue?style=flat-square">
+  <img alt="Status" src="https://img.shields.io/badge/status-unofficial-orange?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-green?style=flat-square">
+</p>
 
-### Zorin / Ubuntu / Debian, x86_64
+<p align="center"><a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#data-and-security">Privacy</a> · <a href="#build">Build</a> · <a href="#uninstall">Uninstall</a></p>
 
-Скачайте `.deb` и откройте его в установщике приложений или выполните в папке загрузки:
+---
+
+This project is not affiliated with the developers of [Reddy](https://web.reddy.team/) and is not an official client.
+
+## Install
+
+Get the files from the **[latest release](https://github.com/Julian901/reddy-linux/releases/latest)**.
+
+**Zorin / Ubuntu / Debian, x86_64**: open the `.deb` in your software installer, or:
 
 ```bash
 sudo apt install ./reddy-desktop_1.0.0_amd64.deb
 ```
 
-Запустите **Reddy** через меню приложений. Проверена работа оболочки на Zorin OS 18.1 (Ubuntu 24.04), X11. Другие дистрибутивы пока не проверены.
+Tested on Zorin OS 18.1 (Ubuntu 24.04), X11. Other distributions are untested.
 
-### Переносимая версия
+**Portable**: unpack `reddy-desktop-1.0.0-linux-x64.tar.gz` and run `./reddy`; `python3 install.py` installs it for your user without sudo.
 
-Распакуйте `reddy-desktop-1.0.0-linux-x64.tar.gz`, откройте папку и запустите `./reddy`. Команда `python3 install.py` создаёт пользовательскую установку и ярлык на рабочем столе без sudo. Нужны системные библиотеки Chromium и поддержка песочницы Chromium в вашем Linux.
+## Features
 
-## Возможности
+- Separate single-instance window; closing it hides to the tray.
+- Tray menu: open, reload, zoom, autostart (off by default), quit.
+- Keeps login, window position and size.
+- Save dialog, camera and microphone permissions, window or screen sharing.
+- External links open in your browser; a recovery page appears when offline.
 
-- Отдельное окно и один экземпляр приложения.
-- Закрытие окна сворачивает клиент в системный трей.
-- Меню трея: открыть окно, обновить, изменить масштаб, автозапуск и выход.
-- Автозапуск выключен по умолчанию; после включения запускает клиент в трее.
-- Сохранение авторизации, положения и размера окна.
-- Системный диалог сохранения файлов.
-- Разрешения для камеры и микрофона; выбор окна или экрана для трансляции.
-- Сторонние ссылки открываются в стандартном браузере.
-- Страница восстановления при потере соединения.
+**Ctrl+R** reload · **Ctrl+Q** quit · **Alt** app menu. The tray icon needs AppIndicator / StatusNotifierItem (built into Zorin; GNOME may need an extension).
 
-**Ctrl+R** — обновить. **Ctrl+Q** — выйти. **Alt** — меню приложения.
+## Data and security
 
-Для значка трея нужна поддержка AppIndicator / StatusNotifierItem. В Zorin она уже включена; в GNOME может потребоваться расширение AppIndicator.
+The client opens the original Reddy site; the project has no server of its own. Web content runs sandboxed with context isolation, without Node.js, and TLS checks stay on. Profile: `~/.config/reddy-desktop`.
 
-## Данные и безопасность
+**Limitations:** messages, calls and notifications after login still need testing with a real account. System audio is not shared with the screen. No notifications after you quit. The Electron engine (`runtime-version.txt`) does not update itself: install new releases.
 
-Клиент открывает оригинальный сайт Reddy; сообщения и вход обрабатывает сам сервис. У проекта нет своего сервера. Профиль и настройки сохраняются в `~/.config/reddy-desktop`; автозапуск — в `~/.config/autostart/reddy-desktop.desktop`.
+## Build
 
-Веб-контент работает в песочнице с включённой изоляцией контекстов и отключённым Node.js. Проверка TLS не отключается. В комплекте нет пользовательских данных, токенов и аккаунтов.
-
-Веб-интерфейс обновляется на стороне Reddy. Electron закреплён в `runtime-version.txt`; автоматического обновления движка пока нет. Для обновления клиента устанавливайте новые релизы.
-
-## Проверки и ограничения
-
-Проверены страница входа, отсутствие Node.js в веб-контексте, включённая песочница, сворачивание при закрытии, повторное открытие и единичный экземпляр. Значок зарегистрирован в системном трее Zorin.
-
-Сообщения, звонки и доставка уведомлений после входа требуют проверки с реальным аккаунтом. Передача системного звука при демонстрации экрана не реализована. После полного выхода из приложения фоновые уведомления не поступают.
-
-## Сборка
-
-Нужны Linux x86_64, Python 3, `dpkg-deb` и интернет. Node.js / npm не требуются.
+Linux x86_64, Python 3, `dpkg-deb`, internet. No Node.js.
 
 ```bash
 python3 build.py
 ```
 
-Скрипт загружает официальную закреплённую сборку Electron, сверяет SHA256 с опубликованной суммой и создаёт `.deb`, переносимый архив и `SHA256SUMS` в `dist/`. Бинарные файлы, зависимости и пользовательские профили в Git не хранятся.
+Downloads the pinned official Electron build, verifies SHA256 and puts the `.deb`, archive and `SHA256SUMS` into `dist/`.
 
-## Удаление
+## Uninstall
 
-Для `.deb`: `sudo apt remove reddy-desktop`. Для пользовательской установки удалите `~/.local/share/reddy-desktop`, `~/.local/share/applications/reddy-desktop.desktop` и созданный ярлык на рабочем столе. В обоих случаях отключите автозапуск через меню клиента перед удалением. Профиль можно сохранить для переустановки или удалить отдельно.
+Turn autostart off in the tray menu, then `sudo apt remove reddy-desktop`. For a user install delete `~/.local/share/reddy-desktop`, `~/.local/share/applications/reddy-desktop.desktop` and the desktop shortcut.
 
-Исходники оболочки: MIT. Название и логотип Reddy принадлежат соответствующим правообладателям; лицензия MIT на них не распространяется. Лицензии Electron и Chromium включены в бинарные сборки.
+## License
+
+[MIT](LICENSE) for the wrapper sources only. The Reddy name and logo belong to their owners. Electron and Chromium licenses ship inside the binaries.
