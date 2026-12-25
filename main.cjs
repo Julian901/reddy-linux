@@ -15,7 +15,14 @@ function save() {
   fs.mkdirSync(path.dirname(configFile), { recursive: true });
   fs.writeFileSync(configFile, JSON.stringify(config, null, 2), { mode: 0o600 });
 }
-function show() { if (!win) return; win.show(); if (win.isMinimized()) win.restore(); win.focus(); }
+let maximizeOnShow = false;
+function show() {
+  if (!win) return;
+  win.show();
+  if (win.isMinimized()) win.restore();
+  if (maximizeOnShow) { maximizeOnShow = false; win.maximize(); }
+  win.focus();
+}
 function trusted(url) { try { return new URL(url).origin === new URL(URL_HOME).origin; } catch { return false; } }
 function external(url) {
   try { if (['https:', 'http:', 'mailto:', 'tel:'].includes(new URL(url).protocol)) shell.openExternal(url).catch(console.error); } catch {}
@@ -43,7 +50,7 @@ function menus() {
     } },
     { label: 'При закрытии сворачивать в трей', type: 'checkbox', checked: config.closeToTray, click: item => { config.closeToTray = item.checked; save(); menus(); } },
     { type: 'separator' },
-    { label: 'О приложении', click: () => dialog.showMessageBox(win, { type: 'info', title: 'Reddy для Linux', message: 'Reddy для Linux', detail: `Независимая локальная оболочка веб-версии web.reddy.team.\nВерсия 1.0.0 · Electron ${process.versions.electron}\n\nCtrl+R — обновить\nCtrl+Q — выйти\nAlt — меню приложения\n\nВход и сообщения обрабатывает сервис Reddy.` }) },
+    { label: 'О приложении', click: () => dialog.showMessageBox(win, { type: 'info', title: 'Reddy для Linux', message: 'Reddy для Linux', detail: `Независимая локальная оболочка веб-версии web.reddy.team.\nВерсия ${app.getVersion()} · Electron ${process.versions.electron}\n\nCtrl+R — обновить\nCtrl+Q — выйти\nAlt — меню приложения\n\nВход и сообщения обрабатывает сервис Reddy.` }) },
     { label: 'Выйти', accelerator: 'CmdOrCtrl+Q', click: () => app.quit() }
   ];
   tray.setContextMenu(Menu.buildFromTemplate(actions));
@@ -88,7 +95,8 @@ else {
     win.on('close', event => { if (!quitting && config.closeToTray && tray && !tray.isDestroyed()) { event.preventDefault(); win.hide(); } });
     win.on('closed', () => app.quit());
     view.webContents.setWindowOpenHandler(({ url }) => { external(url); return { action: 'deny' }; });
-    for (const event of ['will-navigate', 'will-redirect']) view.webContents.on(event, (e, url) => { if (!trusted(url)) { e.preventDefault(); external(url); } });
+    // will-redirect приходит и для вложенных фреймов: их редиректы не должны открывать внешний браузер
+    for (const event of ['will-navigate', 'will-redirect']) view.webContents.on(event, (e, url) => { if (e.isMainFrame !== false && !trusted(url)) { e.preventDefault(); external(url); } });
     view.webContents.on('page-title-updated', (e, title) => { win.setTitle(title || 'Reddy'); tray.setToolTip(title || 'Reddy'); });
     view.webContents.on('render-process-gone', () => showError());
     let showingError = false;
@@ -103,7 +111,7 @@ else {
     tray.setToolTip('Reddy');
     tray.on('click', show);
     menus();
-    if (config.maximized) win.maximize();
+    maximizeOnShow = Boolean(config.maximized); // maximize() показывает окно, поэтому при запуске с --hidden его нельзя вызывать сразу
     if (!process.argv.includes('--hidden')) show();
     await view.webContents.loadURL(URL_HOME).catch(console.error);
     if (smoke) {
